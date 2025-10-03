@@ -29,6 +29,7 @@ If a node is `running`, it will be executed again in the next tick. If a node is
 
 This is a example of an entity patroling.
 
+```
 patrol (sequence)
 ├── EnterIdle (node: action)
 ├── PlayAnimation "Idle"(node: action)
@@ -39,6 +40,7 @@ patrol (sequence)
 ├── PlayAnimation "Walk"(node: action)
 └── Parallel
     └── MoveToPos(node: action)
+```
 
 In this example, the patrol behavior is a sequence. It will execute `EnterIdle` and `PlayAnimation "Idle"` first, then it will execute the parallel nodes. 
 
@@ -72,6 +74,7 @@ Noticed that all nodes here need your own implementation. They are neither part 
 
 
 ## 3. Behavior Tree Implementation
+```
 root_selector (selector)
 ├── combat_sequence (sequence)
 │   ├── PlayerInsight (nodes)
@@ -95,6 +98,7 @@ root_selector (selector)
     ├── PlayAnimation "Walk"
     └── Parallel
         └── MoveToPos
+```
 
 
 `root selector`: execute root nodes in order, return on first success node. If no node success, return failure.
