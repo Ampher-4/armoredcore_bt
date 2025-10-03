@@ -1,0 +1,118 @@
+[gd_resource type="BehaviorTree" load_steps=36 format=3 uid="uid://d2qs0vtxnggui"]
+
+[ext_resource type="Script" uid="uid://bpqps7rlqmay7" path="res://ai/tasks/player_insight.gd" id="1_gpg38"]
+[ext_resource type="Script" uid="uid://cxo1gfibkpj03" path="res://ai/tasks/hostile_choosepos.gd" id="1_jyus0"]
+[ext_resource type="Script" uid="uid://vvxp7nwbxvo5" path="res://ai/tasks/move_to_pos.gd" id="2_ajjg6"]
+[ext_resource type="Script" uid="uid://dq55iw4ebpig6" path="res://ai/tasks/player_insight_pal.gd" id="2_m0yo6"]
+[ext_resource type="Script" uid="uid://daq7j74b0wqg6" path="res://ai/tasks/player_inrange.gd" id="2_vuby7"]
+[ext_resource type="Script" uid="uid://co6lrfmqv6fl2" path="res://ai/tasks/chase_player.gd" id="3_a101t"]
+[ext_resource type="Script" uid="uid://cs68g00lglrlm" path="res://ai/tasks/enter_idle.gd" id="4_w63fa"]
+
+[sub_resource type="BlackboardPlan" id="BlackboardPlan_7cy3v"]
+
+[sub_resource type="BTAction" id="BTAction_vuby7"]
+script = ExtResource("1_gpg38")
+fov_degrees = 90.0
+max_distance = 5.0
+player_path = NodePath("")
+
+[sub_resource type="BBNode" id="BBNode_a101t"]
+saved_value = NodePath("AnimationPlayer")
+resource_name = "AnimationPlayer"
+
+[sub_resource type="BTPlayAnimation" id="BTPlayAnimation_w63fa"]
+animation_player = SubResource("BBNode_a101t")
+animation_name = &"Air"
+
+[sub_resource type="BTAction" id="BTAction_vtdir"]
+script = ExtResource("2_vuby7")
+attack_range = 1.0
+
+[sub_resource type="BTWait" id="BTWait_gpg38"]
+custom_name = "attack_placeholder"
+
+[sub_resource type="BTSequence" id="BTSequence_a101t"]
+custom_name = "attack"
+children = [SubResource("BTPlayAnimation_w63fa"), SubResource("BTAction_vtdir"), SubResource("BTWait_gpg38")]
+
+[sub_resource type="BBNode" id="BBNode_ujyv2"]
+saved_value = NodePath("AnimationPlayer")
+resource_name = "AnimationPlayer"
+
+[sub_resource type="BTPlayAnimation" id="BTPlayAnimation_tso1o"]
+animation_player = SubResource("BBNode_ujyv2")
+animation_name = &"Run"
+
+[sub_resource type="BTAction" id="BTAction_ujyv2"]
+script = ExtResource("3_a101t")
+
+[sub_resource type="BTSequence" id="BTSequence_w63fa"]
+custom_name = "chase"
+children = [SubResource("BTPlayAnimation_tso1o"), SubResource("BTAction_ujyv2")]
+
+[sub_resource type="BTTimeLimit" id="BTTimeLimit_p34br"]
+children = [SubResource("BTSequence_w63fa")]
+
+[sub_resource type="BTSelector" id="BTSelector_vtdir"]
+custom_name = "combat_status"
+children = [SubResource("BTSequence_a101t"), SubResource("BTTimeLimit_p34br")]
+
+[sub_resource type="BTRepeat" id="BTRepeat_a101t"]
+children = [SubResource("BTSelector_vtdir")]
+
+[sub_resource type="BTSequence" id="BTSequence_0fi6n"]
+custom_name = "combat_sequence"
+children = [SubResource("BTAction_vuby7"), SubResource("BTRepeat_a101t")]
+
+[sub_resource type="BTAction" id="BTAction_tso1o"]
+script = ExtResource("4_w63fa")
+
+[sub_resource type="BBNode" id="BBNode_ajjg6"]
+saved_value = NodePath("AnimationPlayer")
+resource_name = "AnimationPlayer"
+
+[sub_resource type="BTPlayAnimation" id="BTPlayAnimation_gpg38"]
+animation_player = SubResource("BBNode_ajjg6")
+animation_name = &"Idle"
+
+[sub_resource type="BTAction" id="BTAction_a101t"]
+script = ExtResource("2_m0yo6")
+fov_degrees = 140.0
+max_distance = 5.0
+player_path = NodePath("")
+
+[sub_resource type="BTRandomWait" id="BTRandomWait_w63fa"]
+min_duration = 2.0
+max_duration = 4.0
+
+[sub_resource type="BTParallel" id="BTParallel_w63fa"]
+children = [SubResource("BTAction_a101t"), SubResource("BTRandomWait_w63fa")]
+
+[sub_resource type="BTAction" id="BTAction_m0yo6"]
+script = ExtResource("1_jyus0")
+
+[sub_resource type="BBNode" id="BBNode_jyus0"]
+saved_value = NodePath("AnimationPlayer")
+resource_name = "AnimationPlayer"
+
+[sub_resource type="BTPlayAnimation" id="BTPlayAnimation_ajjg6"]
+animation_player = SubResource("BBNode_jyus0")
+animation_name = &"Walk"
+
+[sub_resource type="BTAction" id="BTAction_w63fa"]
+script = ExtResource("2_ajjg6")
+
+[sub_resource type="BTParallel" id="BTParallel_ujyv2"]
+children = [SubResource("BTAction_w63fa")]
+
+[sub_resource type="BTSequence" id="BTSequence_m0yo6"]
+custom_name = "patrol"
+children = [SubResource("BTAction_tso1o"), SubResource("BTPlayAnimation_gpg38"), SubResource("BTParallel_w63fa"), SubResource("BTAction_m0yo6"), SubResource("BTPlayAnimation_ajjg6"), SubResource("BTParallel_ujyv2")]
+
+[sub_resource type="BTSelector" id="BTSelector_vuby7"]
+custom_name = "root_selector"
+children = [SubResource("BTSequence_0fi6n"), SubResource("BTSequence_m0yo6")]
+
+[resource]
+blackboard_plan = SubResource("BlackboardPlan_7cy3v")
+root_task = SubResource("BTSelector_vuby7")
